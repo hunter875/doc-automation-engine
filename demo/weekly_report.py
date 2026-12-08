@@ -2,6 +2,9 @@
 
 import argparse
 import json
+from collections import Counter
+from datetime import datetime
+from operator import itemgetter
 from pathlib import Path
 
 from sqlalchemy import JSON, create_engine
@@ -10,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.application.aggregation_service import (
     AggregationService,
+    WORD_STT_MAP,
     build_word_export_context,
 )
 from app.domain.models.document import Document
@@ -28,6 +32,12 @@ from app.utils.word_scanner import scan_word_template
 
 SAMPLES = Path(__file__).resolve().parent / "samples"
 EXTRACTION_TEMPLATE_ID = "pccc"
+DETAIL_LISTS = (
+    "danh_sach_cnch",
+    "danh_sach_phuong_tien_hu_hong",
+    "danh_sach_cong_van_tham_muu",
+    "danh_sach_cong_tac_khac",
+)
 EXPECTED_TOTALS = {
     "approved_reports": 2,
     "fire_incidents": 3,
@@ -48,16 +58,27 @@ def export_demo(output_dir: Path) -> dict:
     pipeline = BlockExtractionPipeline(template=rules)
     word_template = (SAMPLES / "weekly-template.docx").read_bytes()
     scanned = scan_word_template(word_template, use_llm=False)
+    aggregations = scanned["aggregation_rules"] or {"rules": []}
+    aggregate_methods = {
+        rule["output_field"]: rule["method"] for rule in aggregations["rules"]
+    }
+    if any(aggregate_methods.get(field) != "SUM" for field in WORD_STT_MAP.values()):
+        raise RuntimeError(
+            "The Word template must sum every STT field mapped by the engine."
+        )
+    if any(aggregate_methods.get(field) != "CONCAT" for field in DETAIL_LISTS):
+        raise RuntimeError("The Word template must include all four detail lists.")
     jobs = []
     source_references = []
     source_reports = []
+    expected_statistics = Counter()
     tenant = Tenant(name="Fictional demo workspace")
     reviewer = User(email="reviewer@example.test", password_hash="offline-demo")
     template = ExtractionTemplate(
         tenant=tenant,
         name=rules.template_name,
         schema_definition=scanned["schema_definition"],
-        aggregation_rules=scanned["aggregation_rules"],
+        aggregation_rules=aggregations,
     )
     for path in sample_paths:
         result = pipeline.run_stage1_from_bytes(path.read_bytes(), path.name)
@@ -68,6 +89,17 @@ def export_demo(output_dir: Path) -> dict:
             raise RuntimeError(
                 f"PCCC validation failed for {path.name}: {validation_errors}"
             )
+        statistics = {
+            int(row.stt): row.ket_qua
+            for row in result.output.bang_thong_ke
+            if row.stt.isdigit()
+        }
+        missing = WORD_STT_MAP.keys() - statistics.keys()
+        if missing:
+            raise RuntimeError(f"Missing STT rows in {path.name}: {sorted(missing)}")
+        expected_statistics.update({code: statistics[code] for code in WORD_STT_MAP})
+        if any(len(getattr(result.output, field)) != 1 for field in DETAIL_LISTS):
+            raise RuntimeError(f"Expected one entry per detail list in {path.name}.")
         header = result.output.header
         source_references.append(f"{header.so_bao_cao} ({header.ngay_bao_cao})")
         source_reports.append(
@@ -122,6 +154,15 @@ def export_demo(output_dir: Path) -> dict:
                     "report_description": report.description,
                 },
             )
+            # Keep the sample report reproducible across database row orders.
+            context["danh_sach_cnch"].sort(
+                key=lambda case: datetime.strptime(
+                    case["thoi_gian"], "%H:%M ngày %d/%m/%Y"
+                )
+            )
+            context["danh_sach_phuong_tien_hu_hong"].sort(key=itemgetter("bien_so"))
+            context["danh_sach_cong_van_tham_muu"].sort(key=itemgetter("so_ky_hieu"))
+            context["danh_sach_cong_tac_khac"].sort()
             summary = {
                 "extraction_template": rules.template_id,
                 "source_files": [path.name for path in sample_paths],
@@ -133,10 +174,27 @@ def export_demo(output_dir: Path) -> dict:
                 "inspections": context["stt_31_kiem_tra_tong"],
                 "scheduled_inspections": context["stt_32_kiem_tra_dinh_ky"],
                 "unannounced_inspections": context["stt_33_kiem_tra_dot_xuat"],
+                "statistics_by_stt": {
+                    f"{code:02d}": context[field]
+                    for code, field in WORD_STT_MAP.items()
+                },
+                "details": {name: context[name] for name in DETAIL_LISTS},
             }
             totals = {name: summary[name] for name in EXPECTED_TOTALS}
             if totals != EXPECTED_TOTALS:
                 raise RuntimeError(f"Unexpected demo totals: {totals}")
+            if summary["statistics_by_stt"] != {
+                f"{code:02d}": expected_statistics[code] for code in WORD_STT_MAP
+            }:
+                raise RuntimeError(
+                    "The Word context does not match the totals from the daily STT rows."
+                )
+            if any(
+                len(items) != len(sample_paths) for items in summary["details"].values()
+            ):
+                raise RuntimeError(
+                    "The Word context is missing an entry from a daily detail list."
+                )
 
             word_report = render_word_template(word_template, context)
     finally:
@@ -147,7 +205,7 @@ def export_demo(output_dir: Path) -> dict:
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "weekly-report.docx").write_bytes(word_report)
     (output_dir / "weekly-summary.json").write_text(
-        json.dumps(summary, indent=2) + "\n", encoding="utf-8"
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     return summary
 

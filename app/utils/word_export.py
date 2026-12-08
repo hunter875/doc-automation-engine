@@ -97,6 +97,7 @@ def _fix_jinja_tags_in_docx(template_bytes: bytes) -> bytes:
     Key fix: {%p if/else/endif/for/endfor %} tags that are INLINE within a paragraph
     (i.e. mixed with other text) must be converted to {% ... %} — because docxtpl
     only supports {%p %} when the tag occupies its own standalone paragraph.
+    Table row tags ({%tr ... %}) remain structural directives for docxtpl.
 
     Also fixes: missing spaces in block tags → {%endif%} → {% endif %}
     """
@@ -165,11 +166,6 @@ def _normalize_jinja_text(text: str) -> str:
 
     fixed = re.sub(
         r"\{%-?\s*p\s+([^%]+?)\s*-?%\}",
-        r"{% \1 %}",
-        fixed,
-    )
-    fixed = re.sub(
-        r"\{%-?\s*tr\s+((?:for\b|endfor)[^%]*?)\s*-?%\}",
         r"{% \1 %}",
         fixed,
     )

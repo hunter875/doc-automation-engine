@@ -22,5 +22,109 @@
   "rescue_calls": 2,
   "inspections": 17,
   "scheduled_inspections": 14,
-  "unannounced_inspections": 3
+  "unannounced_inspections": 3,
+  "statistics_by_stt": {
+    "02": 3,
+    "03": 0,
+    "04": 0,
+    "05": 1,
+    "06": 70000,
+    "07": 35000,
+    "08": 0,
+    "09": 0,
+    "10": 0,
+    "11": 0,
+    "12": 0,
+    "13": 0,
+    "14": 2,
+    "15": 2,
+    "16": 2,
+    "17": 0,
+    "18": 0,
+    "19": 0,
+    "22": 7,
+    "23": 3,
+    "24": 3,
+    "25": 1,
+    "27": 3,
+    "28": 62,
+    "29": 43,
+    "31": 17,
+    "32": 14,
+    "33": 3,
+    "34": 3,
+    "35": 2,
+    "36": 1,
+    "37": 0,
+    "38": 0,
+    "39": 1,
+    "40": 30000,
+    "43": 3,
+    "44": 2,
+    "46": 1,
+    "47": 0,
+    "49": 1,
+    "50": 1,
+    "52": 2,
+    "53": 1,
+    "55": 46,
+    "56": 1,
+    "57": 2,
+    "58": 6,
+    "59": 30,
+    "60": 7,
+    "61": 0
+  },
+  "details": {
+    "danh_sach_cnch": [
+      {
+        "stt": 1,
+        "ngay_xay_ra": "",
+        "thoi_gian": "08:10 ngày 18/05/2026",
+        "dia_diem": "Nhà sinh hoạt khu minh họa A",
+        "noi_dung_tin_bao": "",
+        "luc_luong_tham_gia": "",
+        "ket_qua_xu_ly": "",
+        "thiet_hai": "",
+        "thong_tin_nan_nhan": "",
+        "mo_ta": "người dân mắc kẹt trong thang máy"
+      },
+      {
+        "stt": 1,
+        "ngay_xay_ra": "",
+        "thoi_gian": "14:25 ngày 21/05/2026",
+        "dia_diem": "Kho huấn luyện khu minh họa B",
+        "noi_dung_tin_bao": "",
+        "luc_luong_tham_gia": "",
+        "ket_qua_xu_ly": "",
+        "thiet_hai": "",
+        "thong_tin_nan_nhan": "",
+        "mo_ta": "người dân mắc kẹt sau cửa kho"
+      }
+    ],
+    "danh_sach_phuong_tien_hu_hong": [
+      {
+        "bien_so": "00A-000.01",
+        "tinh_trang": "hư hỏng"
+      },
+      {
+        "bien_so": "00B-000.02",
+        "tinh_trang": "hết kiểm định"
+      }
+    ],
+    "danh_sach_cong_van_tham_muu": [
+      {
+        "so_ky_hieu": "18/CV-DEMO",
+        "noi_dung": "V/v rà soát hồ sơ PCCC."
+      },
+      {
+        "so_ky_hieu": "21/KH-DEMO",
+        "noi_dung": "V/v rà soát hồ sơ PCCC."
+      }
+    ],
+    "danh_sach_cong_tac_khac": [
+      "Kiểm kê thiết bị diễn tập tại khu minh họa",
+      "Rà soát sơ đồ thoát nạn tại kho minh họa"
+    ]
+  }
 }

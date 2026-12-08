@@ -4,6 +4,7 @@ import io
 import zipfile
 
 import pytest
+from docx import Document
 
 from app.utils import word_export
 
@@ -93,3 +94,30 @@ def test_render_word_template_rejects_oversized_template(monkeypatch):
 
     with pytest.raises(ValueError, match="file size exceeds"):
         word_export.render_word_template(b"0123456789", {})
+
+
+@pytest.mark.parametrize(
+    ("items", "expected"),
+    [(["First", "Second"], ["First", "Second"]), ([], ["No records"])],
+)
+def test_render_word_template_preserves_table_row_loops(items, expected) -> None:
+    template = Document()
+    table = template.add_table(rows=0, cols=1)
+    for text in (
+        "Name",
+        "{%tr for item in items %}",
+        "{{ item }}",
+        "{%tr else %}",
+        "No records",
+        "{%tr endfor %}",
+    ):
+        table.add_row().cells[0].text = text
+    template.add_paragraph("After the table")
+    buffer = io.BytesIO()
+    template.save(buffer)
+
+    rendered = word_export.render_word_template(buffer.getvalue(), {"items": items})
+    document = Document(io.BytesIO(rendered))
+
+    assert [row.cells[0].text for row in document.tables[0].rows] == ["Name", *expected]
+    assert document.paragraphs[-1].text == "After the table"
