@@ -41,6 +41,7 @@ def export_demo(output_dir: Path) -> dict:
 
     pipeline = BlockExtractionPipeline()
     jobs = []
+    source_references = []
     tenant = Tenant(name="Fictional demo workspace")
     reviewer = User(email="reviewer@example.test", password_hash="offline-demo")
     template = ExtractionTemplate(
@@ -58,6 +59,8 @@ def export_demo(output_dir: Path) -> dict:
         result = pipeline.run_stage1_from_bytes(path.read_bytes(), path.name)
         if result.status != "ok" or result.output is None:
             raise RuntimeError(f"Extraction failed for {path.name}: {result.errors}")
+        header = result.output.header
+        source_references.append(f"{header.so_bao_cao} ({header.ngay_bao_cao})")
         # Mark the fictional records as approved to exercise the export path.
         jobs.append(
             ExtractionJob(
@@ -94,10 +97,14 @@ def export_demo(output_dir: Path) -> dict:
                 tenant_id=tenant.id,
                 report_name="Báo cáo tổng hợp tuần",
                 user_id=reviewer.id,
+                description="Hồ sơ nguồn gồm " + " và ".join(source_references) + ".",
             )
             context = build_word_export_context(
                 report.aggregated_data,
-                extra_context={"approved_jobs": report.approved_jobs},
+                extra_context={
+                    "approved_jobs": report.approved_jobs,
+                    "report_description": report.description,
+                },
             )
             summary = {
                 "source_files": [path.name for path in sample_paths],

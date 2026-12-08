@@ -2,19 +2,16 @@
 
 Turn daily Vietnamese fire safety and rescue reports into a reviewed weekly Word report. The engine extracts text and tables from PDFs, gives reviewers a chance to correct the results, and combines approved records into a `.docx` using a Word template.
 
-[Run the demo](#run-the-demo) · [Download the sample Word report](demo/example/weekly-report.docx?raw=true) · [Full stack](#run-the-full-stack) · [Hướng dẫn sử dụng](docs/huongdansudung.md)
+[Run the demo](#run-the-demo) · [Full stack](#run-the-full-stack) · [Hướng dẫn sử dụng](docs/huongdansudung.md)
 
-## Sample report
+## PDF-to-Word demo
 
-The demo extracts tables from two fictional daily reports and combines them into one Word document. The result contains **2 approved reports, 3 fire incidents, 0 explosions, and 2 rescue calls**.
+Two fictional daily PDFs become one weekly report with a reporting period, totals, and source references.
 
-[![Rendered Word report showing 2 approved reports, 3 fire incidents, 0 explosions, and 2 rescue calls](demo/example/weekly-report.png)](demo/example/weekly-report.docx?raw=true)
+[![Generated weekly Word report with a reporting period, three incident totals, and references to both source reports](demo/example/weekly-report.png)](demo/example/weekly-report.docx?raw=true)
 
-| Demo files | Open |
-| --- | --- |
-| Input PDFs | [May 18](demo/samples/daily-2026-05-18.pdf) · [May 21](demo/samples/daily-2026-05-21.pdf) |
-| Editable template | [Word template](demo/samples/weekly-template.docx?raw=true) |
-| Generated output | [Word report](demo/example/weekly-report.docx?raw=true) · [JSON summary](demo/example/weekly-summary.json) |
+**Inputs** [18 May PDF](demo/samples/daily-2026-05-18.pdf) · [21 May PDF](demo/samples/daily-2026-05-21.pdf) · [Editable Word template](demo/samples/weekly-template.docx?raw=true)\
+**Output** [Download the Word report](demo/example/weekly-report.docx?raw=true) · [View the JSON summary](demo/example/weekly-summary.json)
 
 ## Run the demo
 
