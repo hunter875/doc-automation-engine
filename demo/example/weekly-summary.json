@@ -1,10 +1,26 @@
 {
+  "extraction_template": "pccc",
   "source_files": [
     "daily-2026-05-18.pdf",
     "daily-2026-05-21.pdf"
   ],
+  "source_reports": [
+    {
+      "report_number": "18/BC-DEMO",
+      "report_date": "18/05/2026",
+      "staff_on_duty": 12
+    },
+    {
+      "report_number": "21/BC-DEMO",
+      "report_date": "21/05/2026",
+      "staff_on_duty": 15
+    }
+  ],
   "approved_reports": 2,
   "fire_incidents": 3,
   "explosions": 0,
-  "rescue_calls": 2
+  "rescue_calls": 2,
+  "inspections": 17,
+  "scheduled_inspections": 14,
+  "unannounced_inspections": 3
 }

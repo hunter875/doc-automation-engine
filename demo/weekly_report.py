@@ -20,17 +20,22 @@ from app.domain.models.extraction_job import (
 )
 from app.domain.models.tenant import Tenant
 from app.domain.models.user import User
+from app.domain.templates.template_loader import load_template
 from app.engines.extraction.block_pipeline import BlockExtractionPipeline
 from app.infrastructure.db.base import Base
 from app.utils.word_export import render_word_template
+from app.utils.word_scanner import scan_word_template
 
 SAMPLES = Path(__file__).resolve().parent / "samples"
-REPORT_FIELDS = ("tong_so_vu_chay", "tong_so_vu_no", "tong_so_vu_cnch")
+EXTRACTION_TEMPLATE_ID = "pccc"
 EXPECTED_TOTALS = {
     "approved_reports": 2,
     "fire_incidents": 3,
     "explosions": 0,
     "rescue_calls": 2,
+    "inspections": 17,
+    "scheduled_inspections": 14,
+    "unannounced_inspections": 3,
 }
 
 
@@ -39,28 +44,39 @@ def export_demo(output_dir: Path) -> dict:
     if len(sample_paths) != 2:
         raise RuntimeError("Expected the two bundled daily PDFs in demo/samples.")
 
-    pipeline = BlockExtractionPipeline()
+    rules = load_template(EXTRACTION_TEMPLATE_ID)
+    pipeline = BlockExtractionPipeline(template=rules)
+    word_template = (SAMPLES / "weekly-template.docx").read_bytes()
+    scanned = scan_word_template(word_template, use_llm=False)
     jobs = []
     source_references = []
+    source_reports = []
     tenant = Tenant(name="Fictional demo workspace")
     reviewer = User(email="reviewer@example.test", password_hash="offline-demo")
     template = ExtractionTemplate(
         tenant=tenant,
-        name="Weekly report demo",
-        schema_definition={},
-        aggregation_rules={
-            "rules": [
-                {"output_field": field, "source_field": field, "method": "SUM"}
-                for field in REPORT_FIELDS
-            ]
-        },
+        name=rules.template_name,
+        schema_definition=scanned["schema_definition"],
+        aggregation_rules=scanned["aggregation_rules"],
     )
     for path in sample_paths:
         result = pipeline.run_stage1_from_bytes(path.read_bytes(), path.name)
         if result.status != "ok" or result.output is None:
             raise RuntimeError(f"Extraction failed for {path.name}: {result.errors}")
+        validation_errors = result.business_data.get("errors", [])
+        if validation_errors:
+            raise RuntimeError(
+                f"PCCC validation failed for {path.name}: {validation_errors}"
+            )
         header = result.output.header
         source_references.append(f"{header.so_bao_cao} ({header.ngay_bao_cao})")
+        source_reports.append(
+            {
+                "report_number": header.so_bao_cao,
+                "report_date": header.ngay_bao_cao,
+                "staff_on_duty": result.output.phan_I_va_II_chi_tiet_nghiep_vu.quan_so_truc,
+            }
+        )
         # Mark the fictional records as approved to exercise the export path.
         jobs.append(
             ExtractionJob(
@@ -107,19 +123,22 @@ def export_demo(output_dir: Path) -> dict:
                 },
             )
             summary = {
+                "extraction_template": rules.template_id,
                 "source_files": [path.name for path in sample_paths],
+                "source_reports": source_reports,
                 "approved_reports": report.approved_jobs,
-                "fire_incidents": context["tong_so_vu_chay"],
-                "explosions": context["tong_so_vu_no"],
-                "rescue_calls": context["tong_so_vu_cnch"],
+                "fire_incidents": context["stt_02_tong_chay"],
+                "explosions": context["stt_08_tong_no"],
+                "rescue_calls": context["stt_14_tong_cnch"],
+                "inspections": context["stt_31_kiem_tra_tong"],
+                "scheduled_inspections": context["stt_32_kiem_tra_dinh_ky"],
+                "unannounced_inspections": context["stt_33_kiem_tra_dot_xuat"],
             }
             totals = {name: summary[name] for name in EXPECTED_TOTALS}
             if totals != EXPECTED_TOTALS:
                 raise RuntimeError(f"Unexpected demo totals: {totals}")
 
-            word_report = render_word_template(
-                (SAMPLES / "weekly-template.docx").read_bytes(), context
-            )
+            word_report = render_word_template(word_template, context)
     finally:
         database.dispose()
         for column, original_type in sqlite_columns:

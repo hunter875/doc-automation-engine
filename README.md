@@ -2,13 +2,15 @@
 
 Turn daily Vietnamese fire safety and rescue reports into a reviewed weekly Word report. The engine extracts text and tables from PDFs, gives reviewers a chance to correct the results, and combines approved records into a `.docx` using a Word template.
 
-[Run the demo](#run-the-demo) · [Full stack](#run-the-full-stack) · [Hướng dẫn sử dụng](docs/huongdansudung.md)
+[Run the demo](#run-the-demo) · [PCCC YAML](app/domain/templates/pccc.yaml) · [Full stack](#run-the-full-stack) · [Hướng dẫn sử dụng](docs/huongdansudung.md)
 
 ## PDF-to-Word demo
 
-Two fictional daily PDFs become one weekly report with a reporting period, totals, and source references.
+The demo loads [the PCCC YAML rules](app/domain/templates/pccc.yaml) to identify the report header, daily narrative, and statistics table in two fictional PDFs. It validates each extraction before aggregation.
 
-[![Generated weekly Word report with a reporting period, three incident totals, and references to both source reports](demo/example/weekly-report.png)](demo/example/weekly-report.docx?raw=true)
+The Word template supplies the report fields. The template scanner reads its numbered placeholders and creates the aggregation rules for incident totals (STT 02, 08, and 14) and safety inspections (STT 31–33).
+
+[![Generated PCCC report showing the reporting unit, incident and inspection totals, and source references](demo/example/weekly-report.png)](demo/example/weekly-report.docx?raw=true)
 
 **Inputs** [18 May PDF](demo/samples/daily-2026-05-18.pdf) · [21 May PDF](demo/samples/daily-2026-05-21.pdf) · [Editable Word template](demo/samples/weekly-template.docx?raw=true)\
 **Output** [Download the Word report](demo/example/weekly-report.docx?raw=true) · [View the JSON summary](demo/example/weekly-summary.json)
@@ -38,7 +40,7 @@ python3 -m venv .venv
 .venv/bin/python -m demo.weekly_report
 ```
 
-Open `demo-output/weekly-report.docx` to see the report. The same directory contains `weekly-summary.json` with the source filenames and totals.
+Open `demo-output/weekly-report.docx` to see the report. The same directory contains `weekly-summary.json` with the extraction template ID, daily report numbers and staffing figures, and the weekly totals.
 
 ## Workflow
 
