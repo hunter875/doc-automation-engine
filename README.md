@@ -2,7 +2,46 @@
 
 Turn daily Vietnamese fire safety and rescue reports into a reviewed weekly Word report. The engine extracts text and tables from PDFs, gives reviewers a chance to correct the results, and combines approved records into a `.docx` using a Word template.
 
-[Quickstart](#quickstart) · [Workflow](#workflow) · [API reference](docs/API_REFERENCE.md) · [Hướng dẫn sử dụng](docs/huongdansudung.md)
+[Run the demo](#run-the-demo) · [Download the sample Word report](demo/example/weekly-report.docx?raw=true) · [Full stack](#run-the-full-stack) · [Hướng dẫn sử dụng](docs/huongdansudung.md)
+
+## Sample report
+
+The demo extracts tables from two fictional daily reports and combines them into one Word document. The result contains **2 approved reports, 3 fire incidents, 0 explosions, and 2 rescue calls**.
+
+[![Rendered Word report showing 2 approved reports, 3 fire incidents, 0 explosions, and 2 rescue calls](demo/example/weekly-report.png)](demo/example/weekly-report.docx?raw=true)
+
+| Demo files | Open |
+| --- | --- |
+| Input PDFs | [May 18](demo/samples/daily-2026-05-18.pdf) · [May 21](demo/samples/daily-2026-05-21.pdf) |
+| Editable template | [Word template](demo/samples/weekly-template.docx?raw=true) |
+| Generated output | [Word report](demo/example/weekly-report.docx?raw=true) · [JSON summary](demo/example/weekly-summary.json) |
+
+## Run the demo
+
+Use Python 3.10 or newer. The demo calls the same PDF extraction, aggregation, and Word rendering code as the app. It pre-approves the sample records and runs the aggregation in an in-memory SQLite database. Docker, API keys, and Ollama are unnecessary for this path.
+
+```bash
+git clone https://github.com/hunter875/doc-automation-engine.git
+cd doc-automation-engine
+```
+
+**Windows PowerShell**
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m demo.weekly_report
+```
+
+**macOS or Linux**
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m demo.weekly_report
+```
+
+Open `demo-output/weekly-report.docx` to see the report. The same directory contains `weekly-summary.json` with the source filenames and totals.
 
 ## Workflow
 
@@ -21,7 +60,7 @@ flowchart TD
 3. **Review.** An operator verifies, edits, and approves the extracted record. Reviewed values take precedence over automated suggestions.
 4. **Aggregate and export.** The engine applies template rules to approved records and fills a Word template. Each aggregated report records which data source contributed to the result.
 
-## Quickstart
+## Run the full stack
 
 Install Docker with the Compose plugin. Clone the repository and start the stack.
 

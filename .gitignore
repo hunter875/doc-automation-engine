@@ -82,6 +82,7 @@ logs/
 # Local development
 .DS_Store
 Thumbs.db
+/demo-output/
 
 # Docker
 .docker/
